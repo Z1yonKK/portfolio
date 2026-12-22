@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<defs>
+ <linearGradient id="bg" x2=".8" y2="1"><stop stop-color="#30335e"/><stop offset=".55" stop-color="#171831"/><stop offset="1" stop-color="#100e25"/></linearGradient>
+ <linearGradient id="rim" x2=".5" y2="1"><stop stop-color="#888ac2"/><stop offset="1" stop-color="#2e2a57"/></linearGradient>
+ <linearGradient id="ink" x1=".1" y1=".15" x2=".9" y2=".84"><stop stop-color="#affff8"/><stop offset=".32" stop-color="#61dfff"/><stop offset=".66" stop-color="#808cff"/><stop offset="1" stop-color="#cb84ff"/></linearGradient>
+ <linearGradient id="edge" x1="0" x2=".9" y2="1"><stop stop-color="#f6ffff"/><stop offset="1" stop-color="#99dfff"/></linearGradient>
+</defs>
+<rect x="5" y="5" width="246" height="246" rx="60" fill="url(#bg)" stroke="url(#rim)" stroke-width="3"/>
+<path fill="url(#ink)" fill-rule="evenodd" d="M153 27C140 67 211 101 211 154C211 198 173 226 126 226C83 226 43 199 43 153C43 92 118 52 153 27ZM109 108Q102 104 102 114V177Q102 186 111 181L168 150Q176 145 167 140Z"/>
+<path fill="url(#edge)" d="M153 27C132 68 61 113 61 168Q61 191 80 213C55 198 39 178 43 141C49 91 118 49 153 27Z"/>
+<path fill="#ddc2ff" d="M75 203Q117 230 163 199Q198 176 209 138C222 214 133 250 75 203Z"/>
+<path fill="#f9f6ff" d="M198 42Q201 65 220 68Q201 72 198 93Q194 72 175 68Q194 65 198 42Z"/>
+</svg>

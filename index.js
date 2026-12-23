@@ -30,7 +30,7 @@ trigger.onclick=()=>closeMenu(!menu.classList.contains('menu'));
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.top')&&menu.classList.contains('menu'))closeMenu()});
 menu.onclick=()=>closeMenu();
 function contours(){
- const el=$('#terrain'),ctx=el.getContext('2d'),r=Math.min(devicePixelRatio||1,2);
+ const el=$('#terrain'),ctx=el.getContext('2d'),r=Math.min(devicePixelRatio||1,thin?1.35:2);
  const w=el.offsetWidth,h=el.offsetHeight;
  if(!w||!h)return;
  el.width=Math.round(w*r);el.height=Math.round(h*r);ctx.scale(r,r);
@@ -59,12 +59,13 @@ function contours(){
  [0,.13,.31,.5,.72,.95,1].forEach((stop,i)=>grad.addColorStop(stop,`rgba(113,125,127,${[.17,.025,.01,.106,.28,.33,.35][i]})`));
  ctx.strokeStyle=grad;ctx.lineWidth=.78;ctx.stroke(path[0]);ctx.lineWidth=1.1;ctx.stroke(path[1]);
 }
-let topoId;
-new ResizeObserver(()=>{cancelAnimationFrame(topoId);topoId=requestAnimationFrame(contours)}).observe($('#terrain'));
+let topoId,topoTimer=0;
+new ResizeObserver(()=>{clearTimeout(topoTimer);topoTimer=setTimeout(()=>{cancelAnimationFrame(topoId);topoId=requestAnimationFrame(contours)},160)}).observe($('#terrain'));
 const rig=$('#rig'),scrub=$('#turn'),cam=$('#camera'),exp=$('#explode'),hint=$('.draghint span'),degrees=$('#degrees');
 const cache=new Map(),frames=120,xmax=36;
 const url=(x,i)=>media('camera/'+(x?'x'+num(i):'o'+num((i+frames)%frames,3))+'.webp');
 let phase=0,lens=0,drag=null,animateId=0,drawId=0,lastRender='',primed=false;
+const thin=matchMedia('(max-width:760px)').matches||!!navigator.connection?.saveData;
 function preload(x,i) {
  const src=url(x,i);
  if(cache.has(src))return cache.get(src);
@@ -74,7 +75,7 @@ function preload(x,i) {
 }
 function warm(x,i,dir=1){
  if(navigator.connection?.saveData)return;
- for(const offset of [dir,2*dir,3*dir,-dir,-2*dir]){
+ for(const offset of (thin?[dir*6,-dir*6]:[dir,2*dir,3*dir,-dir,-2*dir])){
   const n=i+offset;if(!x||n>=0&&n<=xmax)preload(x,n)
  }
 }
@@ -88,12 +89,13 @@ function mark(){
 }
 function frame(o=0,x=0,dir=1){
  phase=((Math.round(o)%frames)+frames)%frames;lens=Math.max(0,Math.min(xmax,Math.round(x)));
+ if(thin){phase=Math.round(phase/6)*6%frames;lens=Math.round(lens/6)*6}
  const active=lens>0;
  const key=active?'x'+lens:'o'+phase;
  if(key===lastRender)return;
  lastRender=key;mark();
  const id=++drawId;
- if(!active&&!phase){cam.src=media('camera/hero.webp');return}
+ if(!active&&!phase){cam.src=media('camera/'+(thin?'hero_m.webp':'hero.webp'));return}
  const a=preload(active,active?lens:phase);
  if(a.complete&&a.naturalWidth)cam.src=a.src;
  else a.decode().then(()=>{if(id===drawId)cam.src=a.src}).catch(()=>{if(id===drawId&&a.naturalWidth)cam.src=a.src});
@@ -104,7 +106,8 @@ function prime(){
  warm(false,0);warm(false,0,-1);warm(true,0)
 }
 scrub.addEventListener('pointerenter',prime);
-if('requestIdleCallback'in window)requestIdleCallback(()=>{if(!home.hidden)prime()},{timeout:1400});
+if(!thin&&'requestIdleCallback'in window)requestIdleCallback(()=>{if(!home.hidden)prime()},{timeout:1400});
+if(thin&&!navigator.connection?.saveData)setTimeout(()=>{if(!home.hidden){preload(true,36);preload(true,30)}},2500);
 function cancel(){cancelAnimationFrame(animateId);animateId=0}
 function move(a,b,ms,fn,done){
  cancel();const t=performance.now(),reducedMotion=reduced.matches||a===b;
@@ -146,7 +149,6 @@ scrub.onkeydown=e=>{
 
 
 const find=id=>production.nodes.find(n=>n.id===id);
-const shots=production.nodes.filter(n=>n.type==='video').sort((a,b)=>a.at-b.at);
 const linked=id=>production.edges.filter(p=>p[0]===id).map(p=>find(p[1])).filter(Boolean);
 let cur=0,mode=0;
 const resumeAt=[0,0,0], colors=[['森绿','Vert forêt','#1b5541'],['墨黑','Noir','#151516'],['炭灰','Anthracite','#605e5d'],['珍珠灰','Gris perle','#bdbbbb'],['玫瑰粉','Rose','#eb9393'],['肉桂','Cannelle','#b45334'],['赭黄','Ocre','#e7a358'],['象牙白','Ivoire','#f2eada']];
@@ -400,7 +402,7 @@ function shutReel(){
 function openReel(){
  if(showreel.open)return;
  silent();closeMenu();
- showreel.innerHTML='<div class="rbar"><strong id="rname"><i class="stripes"></i>作品速览</strong><small>HZY　 /　 00:38</small><button class="exit" type="button" aria-label="关闭速览" autofocus>'+I('close')+'</button></div><video controls playsinline preload="metadata" aria-label="黄致远作品速览，夜叩、墨影和 ORBE"></video><div class="rfoot">'+
+ showreel.innerHTML='<div class="rbar"><strong id="rname"><i class="stripes"></i>作品速览</strong><small>HZY　 /　 00:38</small><button class="exit" type="button" aria-label="关闭速览" autofocus>'+I('close')+'</button></div><video controls playsinline preload="metadata" poster="'+media('reel_poster.webp')+'" aria-label="黄致远作品速览，夜叩、墨影和 ORBE"></video><div class="vload">视频加载中…</div><div class="rfoot">'+
   parts10.map(([name,title,t],i)=>'<button type="button" data-rtime="'+t+'" aria-label="跳到'+title+'"><span>0'+(i+1)+'</span> '+title+'</button>').join('')+
   '<a class="rmore" href="#work/night">完整作品 '+I('up')+'</a></div>';
  const player=$('video',showreel);
@@ -415,6 +417,7 @@ function openReel(){
   });
   more.href='#work/'+(parts10[n]?.[0]||'night');
  }
+ player.addEventListener('canplay',()=>{const q=$('.vload',showreel);if(q)q.remove()},{once:true});
  player.addEventListener('timeupdate',updatePart);
  player.addEventListener('ended',updatePart);
  const start=()=>player.play().catch(()=>{});
@@ -431,8 +434,7 @@ window.addEventListener('pagehide',()=>{if(showreel.open){showreel.close();shutR
 
 
 let board=null,boardFrom='#home',previous='#home',suppress=false;
-function switchBoard(id){
- if(!window.MoyingMap||!window.production){notify('请保留网页旁的画布文件');return}
+function openBoard(id){
  silent();
  const back=previous;
  if(!back.startsWith('#board'))boardFrom=back;
@@ -445,6 +447,13 @@ function switchBoard(id){
   }
  }});
  if(back&&!back.startsWith('#board'))history.replaceState({fromHzy:!fresh},'',location.href)
+}
+let boardLoading=false;
+function switchBoard(id){
+ if(window.MoyingMap&&window.production){openBoard(id);return}
+ if(boardLoading)return;boardLoading=true;notify('正在加载制作画布…');
+ const load=(src)=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+ load('credits.js').then(()=>load('map.js')).then(()=>{boardLoading=false;if(location.hash.startsWith('#board'))openBoard(id)}).catch(()=>{boardLoading=false;notify('画布文件加载失败，请检查网络')});
 }
 let fresh=true;
 function route(force=false,keep=false){
@@ -488,3 +497,5 @@ route();
 
 
 })();
+
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -713,7 +713,7 @@ dialog::backdrop{background:#080b0dd1;backdrop-filter:blur(7px)}
 #open-reel small{font:750 .88em var(--mono,Consolas);letter-spacing:0;padding-left:1em;border-left:1px solid #1616196b;position:relative}
 #showreel{width:min(91vw,1320px,calc((92svh - 131px)*16 / 9));max-width:calc(100vw - 24px);background:#111416;color:#fbfbf5;padding:0;overflow:hidden;outline:1px solid #9099953b;box-shadow:0 26px 122px #0006}
 #showreel::backdrop{background:#080b10d9;backdrop-filter:blur(8px)}
-#showreel video{margin:0;display:block;width:100%;height:auto;aspect-ratio:16/9;background:#070808}
+#showreel video{margin:0;display:block;width:100%;height:auto;aspect-ratio:16/9;background:#070808}#showreel .vload{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);background:#0c0e10c4;color:#dfe6e4;font-size:13px;letter-spacing:.04em;padding:7px 14px;border-radius:999px;pointer-events:none;z-index:2}
 #showreel .rbar,#showreel .rfoot,#showreel .rbar strong,#showreel .rmore{display:flex;align-items:center}
 #showreel .rbar{height:60px;padding:0 18px;gap:28px}
 #showreel .rbar strong{gap:14px;font-weight:780;letter-spacing:.03em}

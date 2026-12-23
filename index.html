@@ -7,7 +7,10 @@
 <meta name="description" content="黄致远的影像作品与制作现场。AI 悬疑短剧《夜叩》、墨影短剧制作工作台与法语家居广告 ORBE。">
 <title>黄致远 · 个人作品集</title>
 <link rel="icon" href="media/mark.svg" type="image/svg+xml">
-<link rel="preload" href="media/camera/hero.webp" as="image" fetchpriority="high">
+<link rel="preload" href="media/camera/hero.webp" as="image" fetchpriority="high" media="(min-width:761px)">
+<link rel="preload" href="media/camera/hero_m.webp" as="image" fetchpriority="high" media="(max-width:760px)">
+<link rel="preload" href="media/face.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="index.js" as="script">
 <link rel="stylesheet" href="index.css">
 </head>
 <body>
@@ -62,7 +65,7 @@
     </div>
     <div class="base-shadow"></div>
     <div id="turn" tabindex="0" role="slider" aria-label="左右拖动旋转摄影机，也可使用方向键" aria-valuemin="0" aria-valuemax="357" aria-valuenow="0" aria-valuetext="0 度">
-      <img id="camera" src="media/camera/hero.webp" fetchpriority="high" draggable="false" width="1680" height="1478" alt="HZY 摄影机三维模型，监视器中是《夜叩》的片段">
+      <img id="camera" fetchpriority="high" draggable="false" width="1680" height="1478" alt="HZY 摄影机三维模型，监视器中是《夜叩》的片段"><script>document.getElementById('camera').src='media/camera/'+(matchMedia('(max-width:760px)').matches?'hero_m.webp':'hero.webp')</script>
     </div>
     <a class="pin pmap" href="#board"><svg class="i"><use href="#i-graph"/></svg><span><small>PRODUCTION</small>制作画布</span><svg class="i"><use href="#i-up"/></svg><i></i></a>
     <button class="pin plens" id="explode" aria-pressed="false"><svg class="i"><use href="#i-parts"/></svg><span><small>OPTICS</small><b>拆解镜头</b></span><svg class="i"><use href="#i-plus"/></svg><i></i></button>
@@ -87,5 +90,4 @@
 <dialog id="lightbox"><button class="exit" title="关闭" aria-label="关闭图片"><svg class="i"><use href="#i-close"/></svg></button><figure><img alt=""><figcaption></figcaption></figure></dialog>
 <div id="toast" role="status" hidden></div>
 <noscript>请在浏览器打开此页面并启用 JavaScript。也可以直接打开 <a href="media/night.mp4">《夜叩》</a>、<a href="media/moying.mp4">墨影演示</a>、<a href="media/orbe.mp4">ORBE</a>。</noscript>
-<script src="credits.js"></script><script src="map.js"></script>
 <script src="index.js"></script></body></html>
